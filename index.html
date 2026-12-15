@@ -12,7 +12,7 @@
 :root{
   --bg:#e9edf2; --surface:#ffffff; --ink:#1b2430; --muted:#5a6676; --line:#c3ccd8; --accent:#8c2f39; --accent-ink:#ffffff;
   --good:#1f7a4d; --bad:#b3261e;
-  --room-L:#d3e3f2; --room-S:#e2d9f1; --room-H:#efe3b9; --room-K:#f2d5cf; --room-C:#cfe8d6; --room-O:#f4d9bf;
+  --room-L:#d3e3f2; --room-S:#e2d9f1; --room-H:#efe3b9; --room-K:#f2d5cf; --room-C:#cfe8d6; --room-O:#f4d9bf; --room-W:#dfe6ee; --room-T:#d4ebef; --room-M:#e5dcf2; --room-B:#f4e2c3; --room-X:#d5ead6;
   --wall:#1b2430; --shade:rgba(27,36,48,.10);
   --display:"Special Elite","Courier New",monospace; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
 }
@@ -21,7 +21,7 @@
     color-scheme:dark;
     --bg:#10151c; --surface:#1a212b; --ink:#e7ebf0; --muted:#9aa6b6; --line:#323d4b; --accent:#e58591; --accent-ink:#1a1014;
     --good:#58c58b; --bad:#ff8a80;
-    --room-L:#2a4258; --room-S:#3a3256; --room-H:#575029; --room-K:#58333a; --room-C:#28503a; --room-O:#58402a;
+    --room-L:#2a4258; --room-S:#3a3256; --room-H:#575029; --room-K:#58333a; --room-C:#28503a; --room-O:#58402a; --room-W:#2c3a4a; --room-T:#254650; --room-M:#3c3558; --room-B:#55472a; --room-X:#2a4d34;
     --wall:#e7ebf0; --shade:rgba(0,0,0,.18);
   }
 }
@@ -29,7 +29,7 @@
   color-scheme:dark;
   --bg:#10151c; --surface:#1a212b; --ink:#e7ebf0; --muted:#9aa6b6; --line:#323d4b; --accent:#e58591; --accent-ink:#1a1014;
   --good:#58c58b; --bad:#ff8a80;
-  --room-L:#2a4258; --room-S:#3a3256; --room-H:#575029; --room-K:#58333a; --room-C:#28503a; --room-O:#58402a;
+  --room-L:#2a4258; --room-S:#3a3256; --room-H:#575029; --room-K:#58333a; --room-C:#28503a; --room-O:#58402a; --room-W:#2c3a4a; --room-T:#254650; --room-M:#3c3558; --room-B:#55472a; --room-X:#2a4d34;
   --wall:#e7ebf0; --shade:rgba(0,0,0,.18);
 }
 *{box-sizing:border-box}
@@ -80,6 +80,7 @@ svg{display:block}
 .case-card[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
 .case-card .cn{font-family:var(--display);font-size:18px}
 .case-card .lv{font-size:13px;color:var(--muted)}
+.case-card .tt{font-size:14px;font-weight:600}
 .case-card .dn{font:600 13px var(--mono);color:var(--good)}
 .verify{margin-top:24px;max-width:600px}
 .verify summary{cursor:pointer;font-weight:600}
@@ -115,6 +116,7 @@ svg{display:block}
   <div class="bar">
     <div><div class="timer" id="timer">00:00.0</div><div class="who" id="who"></div></div>
     <div class="msg" id="msg" role="status"></div>
+    <button class="btn small" id="quit-btn" type="button">Quit case</button>
   </div>
 <style>
 .tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:12px}
@@ -127,13 +129,14 @@ svg{display:block}
 .chip.placed::after{content:"\2713";position:absolute;top:2px;right:6px;font-size:13px;color:var(--good)}
 .chip.tool{cursor:pointer;touch-action:manipulation}
 .chip.tool .x{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px dashed var(--muted);font:600 22px var(--mono);color:var(--muted)}
-.board{display:grid;width:100%;max-width:540px;margin:0 auto;aspect-ratio:1/1;border:3px solid var(--wall);background:var(--wall);user-select:none;-webkit-user-select:none}
+.board{display:grid;width:100%;max-width:540px;margin:0 auto;aspect-ratio:1/1;user-select:none;-webkit-user-select:none}
 .cell{position:relative;display:block;padding:0;border-radius:0;background:var(--room);cursor:pointer;overflow:hidden;min-width:0;min-height:0;text-align:left;touch-action:manipulation;
   border-style:solid;border-color:var(--wall);border-width:var(--bt) var(--br) var(--bb) var(--bl)}
 .cell.has{touch-action:none;cursor:grab}
 .cell:focus-visible{outline-offset:-4px;z-index:2}
 .cell.over{box-shadow:inset 0 0 0 3px var(--accent)}
-.cell .room{position:absolute;top:2px;left:3px;font:500 clamp(7px,1.9vw,10px)/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);pointer-events:none;z-index:1}
+.cell.void{background:transparent;border-width:0!important;cursor:default;pointer-events:none}
+.cell .room{white-space:normal;max-width:calc(100% - 6px);position:absolute;top:2px;left:3px;font:500 clamp(7px,1.9vw,10px)/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);pointer-events:none;z-index:1}
 .cell .ico{position:absolute;left:14%;right:14%;top:12%;bottom:24%;pointer-events:none}
 .cell .ico svg{width:100%;height:100%}
 .cell .item{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:500 clamp(7px,1.9vw,10px)/1 var(--mono);color:var(--muted);pointer-events:none}
@@ -162,15 +165,22 @@ body.dragging{cursor:grabbing}
   .chip .cl{align-self:start}
   .main .modes,.main .tip,.main .legend{max-width:none}
 }
-.modes{display:flex;margin:0 auto 10px;max-width:540px}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:0 auto 10px;max-width:540px}
+@media (max-width:759px){
+  .tray{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
+  .chip{padding:6px 3px 7px;gap:2px}
+  .chip svg{width:38px;height:38px}
+  .chip .nm{font-size:13px}
+  .chip .cl{font-size:11.5px;line-height:1.2}
+}
 .chip.mode{display:inline-flex;grid-template-rows:none;flex-direction:row;width:auto;padding:8px 14px;font-size:14px;font-weight:600;gap:8px;cursor:pointer}
 .cell .notes{position:absolute;top:2px;right:2px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;max-width:74%;pointer-events:none;z-index:3}
-.cell .note{display:grid;place-items:center;width:15px;height:15px;border-radius:50%;font:700 9px var(--mono);color:#fff;line-height:1}
+.cell .note{display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border-radius:8px;font:700 9px var(--mono);color:#fff;line-height:1}
 </style>
   <div class="play">
     <div class="tray" id="tray" role="group" aria-label="Suspects and their clues"></div>
     <div class="main">
-    <div class="modes"><button class="chip tool mode" id="pencil" type="button" aria-pressed="false">✎ Pencil notes</button></div>
+    <div class="modes" id="modes"><button class="chip tool mode" id="pencil" type="button" aria-pressed="false">✎ Pencil notes</button></div>
     <div class="board" id="board" role="grid" aria-label="Floor plan"></div>
     <p class="tip" id="tip"></p>
     <div class="card legend"><span id="legend-art"></span><p><b>Beside</b> means directly up, down, left or right, and in the same room.</p></div>
@@ -216,14 +226,22 @@ var CASES = [
     items:{"0,0":["bookshelf",1],"0,2":["desk",1],"1,1":["armchair",0],"0,4":["plant",1],"1,3":["bench",0],"2,0":["stove",1],"2,2":["table",1],"3,1":["stool",0],"3,4":["piano",1],"4,2":["sofa",0],"3,2":["rug",0]},
     people:[{k:"A",short:"Ada",name:"Ada Quill"},{k:"B",short:"Bram",name:"Bram Holt"},{k:"C",short:"Cora",name:"Cora Vance"},{k:"D",short:"Dev",name:"Dev Ramos"},{k:"V",short:"Fenwick",name:"Mr. Fenwick"}],
     clue:{A:"On the rug",B:"In the Study",C:"In the Conservatory, beside the plant",D:"Beside the sofa"},
-    hash:6212952824837622 }
+    hash:6212952824837622 },
+  { id:2, title:"Murder in the office", level:"Medium", prefix:"case2|", victim:"chris",
+    rooms:["WWTTBB..","WWTTBB..","WWWWBBKK","WWMMBBKK","WWMMBBBB","WWWWBBBB","WWWWBBBB",".....XXX"],
+    roomNames:{W:"Work area",T:"Toilet",M:"Meeting room",B:"Breakout zone",K:"Kitchen",X:"Balcony"},
+    items:{"1,0":["desk",1],"1,1":["desk",1],"2,0":["desk",1],"4,0":["table",1],"4,1":["table",1],"6,0":["table",1],"6,1":["table",1],"1,4":["lockers",1],"2,4":["plant",1],"2,5":["plant",1],"4,2":["chair",0],"4,6":["sofa",0],"5,4":["table",1],"5,5":["table",1],"6,7":["tv",1]},
+    people:[{k:"amy",short:"Amy",name:"Amy"},{k:"emma",short:"Emma",name:"Emma"},{k:"ishaan",short:"Ishaan",name:"Ishaan"},{k:"kamile",short:"Kamile",name:"Kamile"},{k:"orsh",short:"Orsh",name:"Orsh"},{k:"martin",short:"Martin",name:"Martin",note:"Mt"},{k:"max",short:"Max",name:"Max",note:"Mx"},{k:"chris",short:"Chris",name:"Chris"}],
+    clue:{amy:"Beside the sofa",emma:"In the Meeting room, further right than Ishaan",ishaan:"In the Toilet",kamile:"In the Kitchen",orsh:"Not in the Work area, beside a table",martin:"On the Balcony, lower down than Orsh",max:"Beside a desk and a table"},
+    hash:2424543836644849 }
 ];
-var D, N, PEOPLE, PERSON, SUSPECTS;
+var D, N, PEOPLE, PERSON, SUSPECTS, VK;
 function setCase(id){
   D = CASES.filter(function(c){ return c.id===id; })[0] || CASES[0];
   N = D.rooms.length; PEOPLE = D.people; PERSON = {};
   PEOPLE.forEach(function(p){ PERSON[p.k]=p; });
-  SUSPECTS = PEOPLE.filter(function(p){ return p.k!=="V"; }).map(function(p){ return p.k; });
+  VK = D.victim || "V";
+  SUSPECTS = PEOPLE.filter(function(p){ return p.k!==VK; }).map(function(p){ return p.k; });
 }
 setCase(1);
 /* ---------- art ---------- */
@@ -233,7 +251,15 @@ var AV = {
   C:{bg:"#2f9a58",skin:"#e0ac69",hair:"#241b1b",shirt:"#b5446e",style:"long"},
   D:{bg:"#d98a0b",skin:"#f1c27d",hair:"#eceff3",shirt:"#222831",style:"short",glasses:1},
   E:{bg:"#7b5ea7",skin:"#6b4226",hair:"#17120f",shirt:"#3a9d7c",style:"crop"},
-  V:{bg:"#4a5260",skin:"#d8c3a5",hair:"#4a3b2d",shirt:"#7a2a2f",style:"short",beard:1,victim:1}
+  V:{bg:"#4a5260",skin:"#d8c3a5",hair:"#4a3b2d",shirt:"#7a2a2f",style:"short",beard:1,victim:1},
+  amy:{bg:"#d1495b",skin:"#f1c27d",hair:"#b8651f",shirt:"#3b5b92",style:"long"},
+  emma:{bg:"#2e86ab",skin:"#f6d3b3",hair:"#e3bc5a",shirt:"#8a5a9e",style:"bun"},
+  ishaan:{bg:"#2f9a58",skin:"#a56a3f",hair:"#17120f",shirt:"#2f4858",style:"short",glasses:1},
+  kamile:{bg:"#d98a0b",skin:"#e8b98f",hair:"#5a2e1a",shirt:"#2a7f62",style:"long"},
+  orsh:{bg:"#7b5ea7",skin:"#8d5a3b",hair:"#17120f",shirt:"#c24b3a",style:"crop"},
+  martin:{bg:"#e07a3f",skin:"#f1c27d",hair:"#9aa0a8",shirt:"#324a6d",style:"short",glasses:1,beard:1},
+  max:{bg:"#1f8a8a",skin:"#6b4226",hair:"#17120f",shirt:"#e0e4ea",style:"crop"},
+  chris:{bg:"#4a5260",skin:"#e8c9a6",hair:"#3b2f25",shirt:"#7a2a2f",style:"short",victim:1}
 };
 function avInner(k){
   var a = AV[k], s = "";
@@ -244,6 +270,7 @@ function avInner(k){
   s += '<ellipse cx="20" cy="17" rx="8" ry="9.5" fill="'+a.skin+'"/>';
   if(a.beard) s += '<path d="M12.2 18.5 Q12.5 30 20 30 Q27.5 30 27.8 18.5 Q24 24.5 20 24.5 Q16 24.5 12.2 18.5Z" fill="'+a.hair+'"/>';
   if(a.style==="short") s += '<path d="M11.6 16.5 Q10.5 6.5 20 6.5 Q29.5 6.5 28.4 16.5 Q27 11.5 22 11.2 Q15 12.5 11.6 16.5Z" fill="'+a.hair+'"/>';
+  if(a.style==="bun") s += '<circle cx="20" cy="6" r="4.4" fill="'+a.hair+'"/><path d="M11.8 15.5 Q11.5 7.8 20 7.8 Q28.5 7.8 28.2 15.5 Q25 11 20 11 Q15 11 11.8 15.5Z" fill="'+a.hair+'"/>';
   if(a.style==="crop") s += '<path d="M11.8 15.5 Q11.5 7.5 20 7.5 Q28.5 7.5 28.2 15.5 Q25 11 20 11 Q15 11 11.8 15.5Z" fill="'+a.hair+'"/>';
   if(a.style==="long") s += '<path d="M11.6 16 Q12 8 20 7.5 Q28 8 28.4 16 Q24 11 17 12.2 Q13 13 11.6 16Z" fill="'+a.hair+'"/>';
   if(a.glasses) s += '<g fill="none" stroke="#1b2430" stroke-width="1.3"><circle cx="16.5" cy="17.5" r="3.2"/><circle cx="23.5" cy="17.5" r="3.2"/><path d="M19.7 17.5 H20.3"/></g>';
@@ -263,6 +290,8 @@ var ICON = {
   plant:'<path d="M24 30 C13 28 11 15 18 6 C22 13 24 20 24 30Z" fill="#3f8f4f"/><path d="M24 30 C35 28 37 15 30 6 C26 13 24 20 24 30Z" fill="#2f7a40"/><path d="M24 30 C21 21 23 12 24 4 C28 12 28 21 24 30Z" fill="#58a865"/><path d="M15 30 H33 L30.5 43 H17.5 Z" fill="#c8693f"/><rect x="14" y="28" width="20" height="4" rx="1.5" fill="#a9552f"/>',
   sofa:'<rect x="4" y="7" width="40" height="15" rx="6" fill="#4f6d8c"/><rect x="2" y="16" width="10" height="24" rx="4" fill="#44607c"/><rect x="36" y="16" width="10" height="24" rx="4" fill="#44607c"/><rect x="10" y="20" width="28" height="20" rx="4" fill="#6486a9"/><rect x="23.5" y="22" width="1.2" height="16" fill="#44607c"/>',
   piano:'<rect x="4" y="6" width="40" height="36" rx="3" fill="#23272d"/><rect x="7" y="9" width="34" height="3" fill="#3a4048"/><rect x="7" y="27" width="34" height="12" fill="#f4f4f4"/><g fill="#23272d"><rect x="11" y="27" width="3" height="7"/><rect x="16" y="27" width="3" height="7"/><rect x="24" y="27" width="3" height="7"/><rect x="29" y="27" width="3" height="7"/><rect x="34" y="27" width="3" height="7"/></g><g stroke="#c7c7c7" stroke-width=".8"><path d="M12 34V39M17 34V39M22 27V39M25.5 34V39M30.5 34V39M35.5 34V39"/></g>',
+  lockers:'<rect x="7" y="4" width="34" height="40" rx="3" fill="#6f869c"/><g fill="#8aa0b5"><rect x="9" y="6" width="10" height="36"/><rect x="20" y="6" width="9" height="36"/><rect x="30" y="6" width="9" height="36"/></g><g fill="#3f4f5f"><rect x="16" y="22" width="2" height="6"/><rect x="26" y="22" width="2" height="6"/><rect x="36" y="22" width="2" height="6"/><rect x="11" y="10" width="6" height="1.6"/><rect x="22" y="10" width="5" height="1.6"/><rect x="32" y="10" width="5" height="1.6"/></g>',
+  tv:'<rect x="4" y="8" width="40" height="27" rx="3" fill="#23272d"/><rect x="7" y="11" width="34" height="21" rx="1.5" fill="#3b6a93"/><path d="M7 28 L17 19 L25 26 L31 21 L41 29 V32 H7Z" fill="#2d5578"/><rect x="20" y="35" width="8" height="4" fill="#3a4048"/><rect x="13" y="39" width="22" height="3" rx="1.5" fill="#3a4048"/>',
   rug:'<rect x="4" y="9" width="40" height="30" rx="4" fill="#c0504d"/><rect x="8" y="13" width="32" height="22" rx="2" fill="none" stroke="#f3d9a4" stroke-width="2"/><rect x="13" y="18" width="22" height="12" fill="#e9b872" opacity=".75"/>'
 };
 function icon(name,px){ return '<svg viewBox="0 0 48 48"'+(px?' width="'+px+'" height="'+px+'"':'')+' aria-hidden="true">'+ICON[name]+'</svg>'; }
@@ -352,15 +381,16 @@ function load(){ try{ var raw = localStorage.getItem(STORE); if(raw){ var o = JS
 function save(){ try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
 function occupied(id){ for(var k in S.pos){ if(S.pos[k][0]+","+S.pos[k][1]===id) return k; } return null; }
 function say(text,bad){ var m=$("msg"); m.textContent=text||""; m.className="msg"+(bad?" bad":""); }
-function initial(k){ return PERSON[k].short.charAt(0).toUpperCase(); }
+function initial(k){ return PERSON[k].note || PERSON[k].short.charAt(0).toUpperCase(); }
 
 /* ---------- board ---------- */
 var cells = {};
 function buildBoard(){
-  var b = $("board"); b.textContent = ""; cells = {}; b.style.gridTemplateColumns = "repeat("+N+",1fr)";
+  var b = $("board"); b.textContent = ""; cells = {}; b.style.gridTemplateColumns = "repeat("+N+",1fr)"; b.style.gridTemplateRows = "repeat("+N+",1fr)";
   var seenRoom = {};
   for(var r=0;r<N;r++) for(var c=0;c<N;c++){
     var rm = roomAt(r,c), it = itemAt(r,c);
+    if(rm==="."){ var vd = el("div","cell void"); vd.setAttribute("aria-hidden","true"); b.appendChild(vd); continue; }
     var btn = el("button","cell"); btn.type = "button"; btn.setAttribute("role","gridcell");
     btn.dataset.r = r; btn.dataset.c = c;
     btn.style.setProperty("--room","var(--room-"+rm+")");
@@ -377,22 +407,22 @@ function buildBoard(){
     b.appendChild(btn); cells[r+","+c] = btn;
   }
 }
-function clueText(p){ return p.k==="V" ? "Goes in the last empty square" : D.clue[p.k]; }
+function clueText(p){ return p.k===VK ? "Goes in the last empty square" : D.clue[p.k]; }
 function buildTray(){
   var t = $("tray"); t.textContent = "";
   PEOPLE.forEach(function(p,i){
     var b = el("button","chip"); b.type="button"; b.dataset.k = p.k;
     b.innerHTML = av(p.k); b.appendChild(el("span","nm",p.short)); b.appendChild(el("span","cl",clueText(p)));
-    b.setAttribute("aria-label", p.name+(p.k==="V"?", the victim. ":". ")+clueText(p)+". Key "+(i+1));
+    b.setAttribute("aria-label", p.name+(p.k===VK?", the victim. ":". ")+clueText(p)+". Key "+(i+1));
     t.appendChild(b);
   });
-  var m = el("button","chip tool"); m.type="button"; m.dataset.k="MARK";
-  m.appendChild(el("span","x","✕")); m.appendChild(el("span","nm","Mark")); m.appendChild(el("span","cl","Rule out squares"));
+  var modes = $("modes"), old = modes.querySelector('.chip[data-k="MARK"]'); if(old) old.remove();
+  var m = el("button","chip tool mode","✕ Mark"); m.type="button"; m.dataset.k="MARK";
   m.setAttribute("aria-label","Mark squares you rule out, key M");
-  t.appendChild(m);
+  modes.insertBefore(m, $("pencil"));
 }
 function renderPalette(){
-  document.querySelectorAll("#tray .chip").forEach(function(ch){
+  document.querySelectorAll("#tray .chip, #modes .chip[data-k]").forEach(function(ch){
     var k = ch.dataset.k;
     ch.setAttribute("aria-pressed", S.selected===k ? "true":"false");
     ch.classList.toggle("placed", k!=="MARK" && !!S.pos[k]);
@@ -470,7 +500,7 @@ function cellFromPoint(x,y){ var t = document.elementFromPoint(x,y); return t &&
 document.addEventListener("pointerdown", function(e){
   if(e.button!==undefined && e.button!==0) return;
   if($("game").classList.contains("hidden") || (S.done && !S.practice) || S.mode==="note") return;
-  var chip = e.target.closest && e.target.closest("#tray .chip"), cell = e.target.closest && e.target.closest(".cell");
+  var chip = e.target.closest && e.target.closest("#tray .chip, #modes .chip[data-k]"), cell = e.target.closest && e.target.closest(".cell");
   var k = null, from = null;
   if(chip && chip.dataset.k!=="MARK"){ k = chip.dataset.k; from = "tray"; }
   else if(cell && S.selected!=="MARK"){ var o = occupied(cell.dataset.r+","+cell.dataset.c); if(o){ k = o; from = cell; } }
@@ -513,7 +543,7 @@ window.addEventListener("pointerup", function(e){ endDrag(e,false); });
 window.addEventListener("pointercancel", function(e){ endDrag(e,true); });
 document.addEventListener("click", function(e){
   if(swallow){ e.stopPropagation(); e.preventDefault(); swallow = false; return; }
-  var chip = e.target.closest && e.target.closest("#tray .chip");
+  var chip = e.target.closest && e.target.closest("#tray .chip, #modes .chip[data-k]");
   if(chip){ S.selected = chip.dataset.k; save(); renderPalette(); return; }
   var cell = e.target.closest && e.target.closest(".cell");
   if(cell && cell.parentNode===$("board")) cellClick(cell);
@@ -542,10 +572,10 @@ function evaluate(){
     var p=S.pos[keys[a]], q=S.pos[keys[b]];
     if(p[0]===q[0]||p[1]===q[1]){ say("Two people share a row or column. See the red squares.", true); return; }
   }
-  var vr = roomAt(S.pos.V[0],S.pos.V[1]), n = 0;
+  var vr = roomAt(S.pos[VK][0],S.pos[VK][1]), n = 0;
   SUSPECTS.forEach(function(k){ if(roomAt(S.pos[k][0],S.pos[k][1])===vr) n++; });
   if(cyrb53(sig)===D.hash){ finish(); return; }
-  say(n!==1 ? "Fenwick's room needs exactly one suspect in it." : "Everyone is placed, but a clue is not met. Check them again.", true);
+  say(n!==1 ? PERSON[VK].short+"'s room needs exactly one suspect in it." : "Everyone is placed, but a clue is not met. Check them again.", true);
   if(sig!==S.lastSig){ S.attempts++; S.lastSig = sig; save(); }
 }
 
@@ -554,7 +584,7 @@ var tick = null;
 function startTick(){ stopTick(); var t = $("timer"); function upd(){ t.textContent = fmt(Date.now()-S.start); } upd(); tick = setInterval(upd,100); }
 function stopTick(){ if(tick){ clearInterval(tick); tick=null; } }
 function show(which){ ["intro","game","done"].forEach(function(id){ $(id).classList.toggle("hidden", id!==which); }); }
-function caseTitle(){ return "Case No."+D.id; }
+function caseTitle(){ return "Case No."+D.id+(D.title ? " \u00b7 "+D.title : ""); }
 function begin(name){
   setCase(picked);
   S.name = name; S.caseId = D.id; S.practice = !!S.results[D.id];
@@ -578,7 +608,7 @@ function buildCases(){
   CASES.forEach(function(c){
     var b = el("button","case-card"); b.type = "button"; b.setAttribute("role","radio");
     b.setAttribute("aria-checked", picked===c.id ? "true":"false");
-    b.appendChild(el("span","cn","Case No."+c.id)); b.appendChild(el("span","lv",c.level));
+    b.appendChild(el("span","cn","Case No."+c.id)); if(c.title) b.appendChild(el("span","tt",c.title)); b.appendChild(el("span","lv",c.level));
     var r = S.results[c.id]; if(r) b.appendChild(el("span","dn","✓ "+fmt(r.ms)));
     b.addEventListener("click", function(){ picked = c.id; buildCases(); });
     box.appendChild(b);
@@ -595,7 +625,7 @@ function verifyLine(text){
   return code(m[1],m[2],+m[3])===m[4].toUpperCase() ? "Valid: "+m[1]+" finished Case "+m[3]+" in "+m[2]+"." : "Does not match. The name, time or code was changed.";
 }
 function killerKey(){
-  var vr = roomAt(S.pos.V[0],S.pos.V[1]), who = null;
+  var vr = roomAt(S.pos[VK][0],S.pos[VK][1]), who = null;
   SUSPECTS.forEach(function(k){ if(roomAt(S.pos[k][0],S.pos[k][1])===vr) who = k; });
   return who;
 }
@@ -631,6 +661,18 @@ $("copy-time").addEventListener("click", function(){
   catch(e){ b.textContent = txt; }
 });
 $("practice").addEventListener("click", function(){ picked = S.caseId; S.results[S.caseId] = S.results[S.caseId] || { ms:S.ms }; begin(S.name || "Player"); });
+var quitArmed = false, quitTimer = null;
+$("quit-btn").addEventListener("click", function(){
+  var b = $("quit-btn");
+  if(!quitArmed){
+    quitArmed = true; b.textContent = "Press again to quit";
+    quitTimer = setTimeout(function(){ quitArmed = false; b.textContent = "Quit case"; }, 4000);
+    return;
+  }
+  clearTimeout(quitTimer); quitArmed = false; b.textContent = "Quit case";
+  stopTick(); S.screen = "intro"; S.start = 0; S.pos = {}; S.marks = {}; S.notes = {}; S.done = false; S.ms = 0; S.lastSig = "";
+  save(); picked = S.caseId; buildCases(); show("intro"); window.scrollTo(0,0);
+});
 $("back-btn").addEventListener("click", function(){ S.screen = "intro"; save(); picked = S.caseId; buildCases(); show("intro"); window.scrollTo(0,0); });
 
 load();
@@ -640,7 +682,7 @@ buildIntro(); buildLegend();
 if(S.name) $("player-name").value = S.name;
 buildCases();
 if(S.screen==="game" && S.start && S.name){ enterGame(); }
-else if(S.screen==="done" && S.done && S.pos && S.pos.V){ showDone(); }
+else if(S.screen==="done" && S.done && S.pos && S.pos[VK]){ showDone(); }
 else { show("intro"); }
 
 })();
